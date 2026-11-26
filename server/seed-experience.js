@@ -124,7 +124,7 @@ const experiences = [
       name: 'DragLab',
       initials: 'DL',
       tagline: 'Precision Equipment · Global Reach',
-      url: 'https://www.drag-lab.de/',
+      url: 'https://draglab-germany-1.onrender.com/',
     },
   },
 ]

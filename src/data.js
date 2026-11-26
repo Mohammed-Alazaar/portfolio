@@ -1,3 +1,101 @@
+const freelanceProjects = [
+  {
+    id: 'mobile-command-control',
+    name: 'Mobile Command Control',
+    url: 'https://mobilecommandcontrol.com/',
+    description: 'Freelance website project for Mobile Command Control, presenting its mobile command solutions and services to prospective clients.',
+    focus: 'A clear web presence for a specialist mobile command brand, with content and page structure organized around its solutions.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'toyota-ambulance',
+    name: 'Toyota Ambulance',
+    url: 'https://toyotaambulance.com',
+    description: 'Freelance website project for Toyota Ambulance, showcasing ambulance vehicle offerings to prospective buyers and organizations.',
+    focus: 'A focused website for presenting Toyota based ambulance vehicles and helping visitors explore the available offering.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'land-cruiser-ambulance',
+    name: 'Land Cruiser Ambulance',
+    url: 'https://landcruiserambulance.com/',
+    description: 'Freelance website project for Land Cruiser Ambulance, presenting ambulance vehicles based on the Land Cruiser platform.',
+    focus: 'A dedicated web presence that makes the Land Cruiser ambulance offering easy for visitors to understand and explore.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'hiace-ambulance',
+    name: 'Hiace Ambulance',
+    url: 'https://hiaceambulance.com/',
+    description: 'Freelance website project for Hiace Ambulance, presenting ambulance vehicles based on the Hiace platform.',
+    focus: 'A dedicated website to present the Hiace ambulance offering and give prospective clients a direct route to learn more.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'ford-transit-ambulance',
+    name: 'Ford Transit Ambulance',
+    url: 'https://fordtransitambulance.com/',
+    description: 'Freelance website project for Ford Transit Ambulance, presenting ambulance vehicles based on the Ford Transit platform.',
+    focus: 'A dedicated web presence for the Ford Transit ambulance offering, with information organized for prospective clients.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'mercedes-ambulances',
+    name: 'Mercedes Ambulances',
+    url: 'https://mercedesambulances.com/',
+    description: 'Freelance website project for Mercedes Ambulances, presenting ambulance vehicle offerings based on Mercedes platforms.',
+    focus: 'A dedicated website for the Mercedes ambulance offering, making key information straightforward for prospective clients to find.',
+    tags: ['Freelance', 'Web Development', 'SEO'],
+  },
+  {
+    id: 'infinity-chassis',
+    name: 'Infinity Chassis — SEO & Website Improvement',
+    url: 'http://infinitychassis.com/',
+    description: 'Freelance SEO and website improvement work for Infinity Chassis, focused on strengthening the site and its organic search foundations.',
+    focus: 'Improving the website experience and supporting stronger organic visibility through SEO work.',
+    tags: ['Freelance', 'SEO', 'Website Optimization', 'Technical SEO'],
+  },
+].map(({ id, name, url, description, focus, tags }) => ({
+  id,
+  title: name,
+  subtitle: 'Freelance Web Developer' + (id === 'infinity-chassis' ? ' & SEO Specialist' : ''),
+  eyebrow: id === 'infinity-chassis' ? 'Freelance · SEO · Website Improvement' : 'Freelance · Web · SEO',
+  description,
+  url,
+  year: 'Freelance',
+  tags,
+  challenge: {
+    heading: 'The Project',
+    body: focus,
+    bullets: [
+      'Present the brand and its offering clearly online',
+      'Make important information easy for visitors to find',
+      ...(id === 'infinity-chassis' ? ['Improve the website and strengthen its SEO foundations'] : ['Support discoverability through a search-friendly web presence']),
+    ],
+  },
+  features: [
+    { icon: 'globe', title: 'Focused Web Presence', desc: `A dedicated website experience for ${name}.` },
+    { icon: 'search', title: 'Search Visibility', desc: id === 'infinity-chassis' ? 'SEO work to improve the site’s organic search foundations.' : 'Search-friendly presentation to help relevant visitors find the offering.' },
+    { icon: 'grid', title: 'Clear Information', desc: 'Content organized to help visitors understand the brand and explore its offering.' },
+  ],
+  story: `${focus} I worked on this project as a freelancer, contributing to its website and online presence.`,
+  journey: [
+    { phase: 'Freelance · Planning', title: 'Project Goals', desc: `Focused the work on the needs of ${name} and its visitors.`, done: true },
+    { phase: 'Web · Content', title: 'Website Work', desc: 'Worked on presenting the offering through a clear and useful web experience.', done: true },
+    { phase: 'SEO · Improvement', title: 'Online Visibility', desc: id === 'infinity-chassis' ? 'Worked on SEO and improvements to the existing website.' : 'Supported the website’s search visibility and online presentation.', done: true },
+  ],
+  outcomes: [
+    `Contributed freelance website work for ${name}`,
+    'Presented the offering through a focused online presence',
+    ...(id === 'infinity-chassis' ? ['Contributed SEO and website improvement work'] : ['Supported a clearer online presentation of the offering']),
+  ],
+  brand: {
+    name,
+    initials: name.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase(),
+    tagline: id === 'infinity-chassis' ? 'SEO · Website Improvement' : 'Freelance Website Project',
+  },
+}))
+
 export const projects = [
   {
     id: 'draglab',
@@ -6,7 +104,7 @@ export const projects = [
     eyebrow: 'Web · Full-Stack · SEO',
     description:
       'A production-level multilingual platform (EN/DE/FR/ES/TR) with a fully custom admin dashboard for managing products, models, industries, articles, downloads, and multilingual content.',
-    url: 'https://drag-lab.de/',
+    url: 'https://draglab-germany-1.onrender.com/',
     year: '2024 – Present',
     tags: ['Node.js', 'Express.js', 'MongoDB', 'EJS', 'Cloudinary', 'GA4', 'GTM', 'SEO'],
     challenge: {
@@ -120,6 +218,7 @@ export const projects = [
     ],
     brand: { name: 'snowLEX', initials: 'SL', tagline: 'AI Legal Research · Built for Professionals' },
   },
+  ...freelanceProjects,
 ]
 
 export const experiences = [
@@ -244,7 +343,7 @@ export const experiences = [
       name: 'DragLab',
       initials: 'DL',
       tagline: 'Precision Equipment · Global Reach',
-      url: 'https://www.drag-lab.de/',
+      url: 'https://draglab-germany-1.onrender.com/',
     },
   },
 ]

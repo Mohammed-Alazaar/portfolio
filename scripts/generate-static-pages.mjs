@@ -53,7 +53,7 @@ const publicPages = [
 // changes, so Search Console sees a fresh <lastmod>. Kept as a fixed constant
 // (not a build-time date) so the generated sitemap stays byte-identical to the
 // committed public/sitemap.xml that the deploy workflow verifies.
-const lastmod = '2026-07-17'
+const lastmod = '2026-11-26'
 const sitemapPages = ['', ...publicPages.map(({ path }) => path)]
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',

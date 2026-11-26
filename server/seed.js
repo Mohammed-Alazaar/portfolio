@@ -10,7 +10,7 @@ const projects = [
     eyebrow: 'Web · Full-Stack · SEO',
     description:
       'A production-level multilingual platform (EN/DE/FR/ES/TR) with a fully custom admin dashboard for managing products, models, industries, articles, downloads, and multilingual content.',
-    url: 'https://drag-lab.de/',
+    url: 'https://draglab-germany-1.onrender.com/',
     year: '2024 – Present',
     tags: ['Node.js', 'Express.js', 'MongoDB', 'EJS', 'Cloudinary', 'GA4', 'GTM', 'SEO'],
     challenge: {

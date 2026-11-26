@@ -5,9 +5,24 @@ function getToken() {
 }
 
 async function request(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, options)
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Request failed')
+  let res
+  try {
+    res = await fetch(`${BASE}${path}`, options)
+  } catch {
+    throw new Error('Could not reach the API. Make sure the backend server is running.')
+  }
+
+  const body = await res.text()
+  let data = {}
+  if (body) {
+    try {
+      data = JSON.parse(body)
+    } catch {
+      throw new Error(`The API returned an invalid response (HTTP ${res.status}).`)
+    }
+  }
+
+  if (!res.ok) throw new Error(data.error || `Request failed (HTTP ${res.status})`)
   return data
 }
 
