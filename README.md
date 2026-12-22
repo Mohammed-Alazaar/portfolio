@@ -1,8 +1,8 @@
 # Mohammed Alazaar — Portfolio
 
-**Growth & Marketing Manager · Full-Stack Developer**
+**Full-stack developer and growth marketer**
 
-I build marketing systems and production platforms from zero — bridging go-to-market strategy, technical SEO, and full-stack engineering in one role.
+I build products and find their customers.
 
 **🔗 Live site: [mohammed-alazaar.github.io/portfolio](https://mohammed-alazaar.github.io/portfolio/)**
 
@@ -12,24 +12,36 @@ I build marketing systems and production platforms from zero — bridging go-to-
 
 ## What's inside
 
-- **DragLab** — production multilingual platform (EN/DE/FR/ES/TR) with a custom admin dashboard, technical SEO architecture, and a full GA4/GTM analytics stack
-- **TechParadise** — 3D e-commerce platform with Three.js product visualization, Stripe checkout, and multi-role auth
-- **snowLEX** — complete 0→1 marketing function for a pre-launch AI legal tech startup: GTM strategy, brand identity, HubSpot CRM, SEO, and distribution
+- **Home**: every project filed as a coloured folder
+- **/work/**: the full list
+- **/project/<id>/**: a case study for each project
+- **/about/**: experience, skills, education and languages
 
-## This site markets itself
+## Editing the site
 
-The portfolio practices what it preaches:
+- All text lives in `src/data.js`. Add a project there and it gets a page, a place in `/work/`, search metadata and a sitemap entry. Home page folders are placed by hand in `src/pages/Home.jsx`.
+- Page titles, descriptions and structured data are built in `src/seo.js`.
+- Screenshots are in `public/img` as WebP in three widths (480, 800 and 1440; phones 320 and 640). Sharing images are in `public/og` (1200x630).
+- When the content changes, update `lastmod` in `scripts/generate-static-pages.mjs`.
 
-- **Open Graph + Twitter cards** with a branded 1200×630 share image — links look polished everywhere
-- **JSON-LD structured data** (`Person` schema) for rich search results
-- **Sitemap + robots.txt** for crawlability
-- **GA4 event tracking** on every contact touchpoint (`contact_click` with channel + placement) and SPA page-view tracking across routes
-- **Per-route titles and meta descriptions**
-- **Conversion-focused UX** — availability badge, hero CTAs, proof stats, and a closing contact section
+## Search
+
+`npm run build` writes complete HTML for every page, so crawlers and link previews do not need JavaScript. Each page has its own title, description, canonical link, Open Graph image and JSON-LD. Addresses from the previous site redirect to the pages that replaced them.
+
+## Going back to the previous design
+
+The previous site is saved on the `old-design` branch. To restore it, replace the contents of `main` with that branch and push:
+
+```bash
+git checkout main
+git rm -rq . && git checkout old-design -- .
+git commit -m "Restore the previous design"
+git push
+```
 
 ## Stack
 
-React 18 · Vite · React Router · GitHub Pages (auto-deployed via GitHub Actions)
+React 18, Vite, React Router and GitHub Pages, deployed by GitHub Actions on every push to `main`.
 
 ```bash
 npm install

@@ -1,90 +1,88 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+// Runs after `vite build`. Writes the real HTML of every public page, so search
+// engines and link previews get the full content without running JavaScript.
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { experiences, projects } from '../src/data.js'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
-const baseUrl = 'https://mohammed-alazaar.github.io/portfolio'
+const server = join(root, 'dist-ssr')
+const { getMeta, projects, publicPaths, redirects, render, site } = await import(pathToFileURL(join(server, 'entry-server.js')))
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 
-const escapeAttribute = (value) => String(value)
-  .replaceAll('&', '&amp;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
+// Change this when the content of the public pages changes. It is a fixed date
+// so the sitemap does not claim an update on every deploy.
+const lastmod = '2026-12-22'
 
-function replaceMeta(html, attribute, name, content) {
-  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pattern = new RegExp(`<meta ${attribute}="${escapedName}" content="[^"]*" \\/>`)
-  return html.replace(pattern, `<meta ${attribute}="${name}" content="${escapeAttribute(content)}" />`)
+const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+function head(meta) {
+  const tag = (attribute, name, content) => `<meta ${attribute}="${name}" content="${escape(content)}" />`
+  return [
+    `<title>${escape(meta.title)}</title>`,
+    tag('name', 'description', meta.description),
+    tag('name', 'robots', meta.noindex ? 'noindex' : 'index, follow, max-image-preview:large'),
+    !meta.noindex && `<link rel="canonical" href="${meta.url}" />`,
+    tag('property', 'og:type', meta.type),
+    tag('property', 'og:site_name', site.name),
+    tag('property', 'og:locale', 'en_US'),
+    tag('property', 'og:title', meta.title),
+    tag('property', 'og:description', meta.description),
+    tag('property', 'og:url', meta.url),
+    tag('property', 'og:image', meta.image),
+    tag('property', 'og:image:width', '1200'),
+    tag('property', 'og:image:height', '630'),
+    tag('property', 'og:image:alt', meta.title),
+    tag('name', 'twitter:card', 'summary_large_image'),
+    tag('name', 'twitter:title', meta.title),
+    tag('name', 'twitter:description', meta.description),
+    tag('name', 'twitter:image', meta.image),
+    meta.schema && `<script type="application/ld+json" id="schema">${JSON.stringify(meta.schema).replaceAll('<', '\\u003c')}</script>`,
+  ].filter(Boolean).join('\n    ')
 }
 
-function pageHtml({ title, description, path, indexable = true }) {
-  const canonical = `${baseUrl}/${path ? `${path}/` : ''}`
-  let html = template.replace(/<title>.*?<\/title>/s, `<title>${escapeAttribute(title)}</title>`)
-  html = replaceMeta(html, 'name', 'description', description)
-  html = replaceMeta(html, 'name', 'robots', indexable ? 'index, follow' : 'noindex, nofollow')
-  html = replaceMeta(html, 'property', 'og:title', title)
-  html = replaceMeta(html, 'property', 'og:description', description)
-  html = replaceMeta(html, 'property', 'og:url', canonical)
-  html = replaceMeta(html, 'name', 'twitter:title', title)
-  html = replaceMeta(html, 'name', 'twitter:description', description)
-  return html.replace(
-    /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${canonical}" />`,
-  )
+const page = (meta, body = '') => template
+  .replace(/<!--head-->.*?<!--\/head-->/s, () => head(meta))
+  .replace('<!--app-->', () => body)
+
+async function save(path, html) {
+  const file = join(dist, path)
+  await mkdir(join(file, '..'), { recursive: true })
+  await writeFile(file, html)
 }
 
-const publicPages = [
-  ...projects.map((project) => ({
-    path: `project/${project.id}`,
-    title: `${project.title} · Mohammed Alazaar`,
-    description: project.description,
-  })),
-  ...experiences.map((experience) => ({
-    path: `experience/${experience.id}`,
-    title: `${experience.company} — ${experience.role} · Mohammed Alazaar`,
-    description: experience.description,
-  })),
-]
+for (const path of publicPaths) await save(`${path}index.html`, page(getMeta(path), render(path)))
 
-// Bump this whenever the set of public pages or their content meaningfully
-// changes, so Search Console sees a fresh <lastmod>. Kept as a fixed constant
-// (not a build-time date) so the generated sitemap stays byte-identical to the
-// committed public/sitemap.xml that the deploy workflow verifies.
-const lastmod = '2026-11-26'
-const sitemapPages = ['', ...publicPages.map(({ path }) => path)]
-const sitemap = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapPages.flatMap((path) => [
-    '  <url>',
-    `    <loc>${baseUrl}/${path ? `${path}/` : ''}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
-    '  </url>',
-  ]),
-  '</urlset>',
-  '',
-].join('\n')
+await save('404.html', page(getMeta('/404/'), render('/404/')))
+await save('admin/index.html', page({ ...getMeta('/404/'), title: 'Admin', description: 'Portfolio administration.' }))
 
-await writeFile(join(dist, 'sitemap.xml'), sitemap)
-
-for (const page of publicPages) {
-  const directory = join(dist, ...page.path.split('/'))
-  await mkdir(directory, { recursive: true })
-  await writeFile(join(directory, 'index.html'), pageHtml(page))
+// GitHub Pages cannot send a 301, so old addresses use an instant refresh with
+// a canonical link, which search engines treat as a permanent move.
+for (const [from, to] of Object.entries(redirects)) {
+  const url = `${site.url}/${to}/`
+  await save(`${from}/index.html`, `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="${url}">
+<meta http-equiv="refresh" content="0; url=${url}">
+</head>
+<body><p>This page moved to <a href="${url}">${url}</a>.</p></body>
+</html>
+`)
 }
 
-// Preserve direct access to the existing admin route without advertising it
-// to search engines or including it in the sitemap.
-const adminDirectory = join(dist, 'admin')
-await mkdir(adminDirectory, { recursive: true })
-await writeFile(join(adminDirectory, 'index.html'), pageHtml({
-  path: 'admin',
-  title: 'Admin · Mohammed Alazaar',
-  description: 'Portfolio administration.',
-  indexable: false,
-}))
+const images = Object.fromEntries(projects.filter((p) => p.image).map((p) => [`/project/${p.id}/`, `${site.url}/img/${p.image}-1440.webp`]))
+await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${publicPaths.map((path) => `  <url>
+    <loc>${site.url}${path}</loc>
+    <lastmod>${lastmod}</lastmod>${images[path] ? `
+    <image:image><image:loc>${images[path]}</image:loc></image:image>` : ''}
+  </url>`).join('\n')}
+</urlset>
+`)
 
-console.log(`Generated a ${sitemapPages.length}-URL sitemap, ${publicPages.length} indexable route shells, and the admin shell.`)
+await rm(server, { recursive: true, force: true })
+console.log(`Wrote ${publicPaths.length} pages, ${Object.keys(redirects).length} redirects, the 404 page, the admin shell and the sitemap.`)

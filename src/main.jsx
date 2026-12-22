@@ -1,10 +1,17 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import './site.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root')
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <BrowserRouter basename="/portfolio"><App /></BrowserRouter>
+  </StrictMode>
 )
+
+// Built pages arrive with their HTML already in place. The admin page and the
+// dev server start empty.
+if (root.firstElementChild) hydrateRoot(root, app)
+else createRoot(root).render(app)

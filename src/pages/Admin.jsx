@@ -1,3 +1,4 @@
+import '../admin.css'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getProjects, createProject, updateProject, deleteProject, login, verifyToken, getExperiences, createExperience, updateExperience, deleteExperience } from '../api'
