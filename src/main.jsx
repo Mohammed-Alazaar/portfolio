@@ -7,7 +7,7 @@ import App from './App.jsx'
 const root = document.getElementById('root')
 const app = (
   <StrictMode>
-    <BrowserRouter basename="/portfolio"><App /></BrowserRouter>
+    <BrowserRouter basename="/portfolio/"><App /></BrowserRouter>
   </StrictMode>
 )
 
